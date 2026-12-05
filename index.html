@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnitCalc — lfdev</title>
+  <style>
+    :root {
+      --bg-main: #070911;
+      --panel-bg: #101524;
+      --card-bg: #182036;
+      --border: rgba(255, 255, 255, 0.12);
+      --cyan: #38bdf8;
+      --cyan-hover: #0284c7;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --gold: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #15213b, var(--bg-main) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: rgba(16, 21, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      color: var(--cyan);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .dev-tag {
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    select, input {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--cyan);
+    }
+
+    .topbar select {
+      padding: 7px 11px;
+      font-size: 0.86rem;
+    }
+
+    .container {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 22px 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Abas de Categorias */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cat-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-btn.active {
+      background: var(--cyan-hover);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .conv-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .conv-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .conv-row input {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .swap-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .swap-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .swap-btn:hover {
+      transform: rotate(180deg);
+      border-color: var(--cyan);
+    }
+
+    /* Calculadora Rápida */
+    .calc-screen {
+      background: #080c16;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: right;
+    }
+
+    .calc-expr {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      min-height: 18px;
+      font-family: 'Consolas', monospace;
+    }
+
+    .calc-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      height: 48px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .key-btn:hover {
+      background: #232f4f;
+    }
+
+    .key-op {
+      color: var(--cyan);
+    }
+
+    .key-eq {
+      background: var(--cyan-hover);
+      border-color: var(--cyan);
+    }
+
+    .key-clear {
+      color: #f87171;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>📐 UnitCalc</h1>
+      <span class="dev-tag">lfdev</span>
+    </div>
+
+    <select id="lang-select" aria-label="Idioma">
+      <option value="pt-BR">🇧🇷 PT-BR</option>
+      <option value="pt-PT">🇵🇹 PT-PT</option>
+      <option value="en-US">🇺🇸 EN-US</option>
+      <option value="en-GB">🇬🇧 EN-GB</option>
+      <option value="de">🇩🇪 DE</option>
+    </select>
+  </header>
+
+  <main class="container">
+    <!-- CONVERSOR UNIVERSAL -->
+    <section class="card">
+      <h2 id="lbl-conv-title" style="font-size:1rem; color:var(--cyan);">🔄 Conversor Universal</h2>
+
+      <div class="cat-grid" id="cat-grid">
+        <button type="button" class="cat-btn active" data-cat="length" id="cat-length">📏 Distância</button>
+        <button type="button" class="cat-btn" data-cat="weight" id="cat-weight">⚖️ Peso</button>
+        <button type="button" class="cat-btn" data-cat="temp" id="cat-temp">🌡️ Temperatura</button>
+        <button type="button" class="cat-btn" data-cat="speed" id="cat-speed">⚡ Velocidade</button>
+        <button type="button" class="cat-btn" data-cat="data" id="cat-data">💾 Dados</button>
+        <button type="button" class="cat-btn" data-cat="time" id="cat-time">⏳ Tempo</button>
+      </div>
+
+      <div class="conv-box">
+        <div class="conv-row">
+          <input type="number" id="val-from" value="1" step="any">
+          <select id="unit-from"></select>
+        </div>
+
+        <div class="swap-row">
+          <button type="button" id="btn-swap" class="swap-btn" title="Inverter">⇅</button>
+        </div>
+
+        <div class="conv-row">
+          <input type="number" id="val-to" step="any" readonly style="color:var(--green);">
+          <select id="unit-to"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULADORA RÁPIDA -->
+    <section class="card">
+      <h2 id="lbl-calc-title" style="font-size:1rem; color:var(--cyan);">🧮 Calculadora Rápida</h2>
+
+      <div class="calc-screen">
+        <div class="calc-expr" id="calc-expr"></div>
+        <div class="calc-val" id="calc-val">0</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn key-clear" data-key="C">C</button>
+        <button type="button" class="key-btn key-op" data-key="BACK">⌫</button>
+        <button type="button" class="key-btn key-op" data-key="%">%</button>
+        <button type="button" class="key-btn key-op" data-key="/">÷</button>
+
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-op" data-key="*">×</button>
+
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn key-op" data-key="-">−</button>
+
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn key-op" data-key="+">+</button>
+
+        <button type="button" class="key-btn" data-key="0" style="grid-column: span 2;">0</button>
+        <button type="button" class="key-btn" data-key=".">.</button>
+        <button type="button" class="key-btn key-eq" data-key="=">=</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>lfdev • Universal Unit Converter &amp; Calculator • 100% Offline</span>
+  </footer>
+
+  <script>
+    const I18N = {
+      'pt-BR': {
+        pageTitle: 'UnitCalc — lfdev',
+        convTitle: '🔄 Conversor Universal',
+        calcTitle: '🧮 Calculadora Rápida',
+        catLength: '📏 Distância',
+        catWeight: '⚖️ Peso',
+        catTemp: '🌡️ Temperatura',
+        catSpeed: '⚡ Velocidade',
+        catData: '💾 Dados',
+        catTime: '⏳ Tempo'
+      },
+      'pt-PT': {
+        pageTitle: 'UnitCalc — lfdev',
+        convTitle: '🔄 Conversor Universal',
+        calcTitle: '🧮 Calculadora Rápida',
+        catLength: '📏 Distância',
+        catWeight: '⚖️ Peso',
+        catTemp: '🌡️ Temperatura',
+        catSpeed: '⚡ Velocidade',
+        catData: '💾 Dados',
+        catTime: '⏳ Tempo'
+      },
+      'en-US': {
+        pageTitle: 'UnitCalc — lfdev',
+        convTitle: '🔄 Universal Converter',
+        calcTitle: '🧮 Quick Calculator',
+        catLength: '📏 Length',
+        catWeight: '⚖️ Weight',
+        catTemp: '🌡️ Temperature',
+        catSpeed: '⚡ Speed',
+        catData: '💾 Data',
+        catTime: '⏳ Time'
+      },
+      'en-GB': {
+        pageTitle: 'UnitCalc — lfdev',
+        convTitle: '🔄 Universal Converter',
+        calcTitle: '🧮 Quick Calculator',
+        catLength: '📏 Length',
+        catWeight: '⚖️ Weight',
+        catTemp: '🌡️ Temperature',
+        catSpeed: '⚡ Speed',
+        catData: '💾 Data',
+        catTime: '⏳ Time'
+      },
+      'de': {
+        pageTitle: 'UnitCalc — lfdev',
+        convTitle: '🔄 Einheitenumrechner',
+        calcTitle: '🧮 Schnellrechner',
+        catLength: '📏 Länge',
+        catWeight: '⚖️ Gewicht',
+        catTemp: '🌡️ Temperatur',
+        catSpeed: '⚡ Geschwindigkeit',
+        catData: '💾 Daten',
+        catTime: '⏳ Zeit'
+      }
+    };
+
+    const UNITS = {
+      length: {
+        m: { label: 'Metros (m)', factor: 1 },
+        km: { label: 'Quilômetros (km)', factor: 1000 },
+        cm: { label: 'Centímetros (cm)', factor: 0.01 },
+        mm: { label: 'Milímetros (mm)', factor: 0.001 },
+        mi: { label: 'Milhas (mi)', factor: 1609.344 },
+        ft: { label: 'Pés (ft)', factor: 0.3048 },
+        in: { label: 'Polegadas (in)', factor: 0.0254 }
+      },
+      weight: {
+        kg: { label: 'Quilogramas (kg)', factor: 1 },
+        g: { label: 'Gramas (g)', factor: 0.001 },
+        mg: { label: 'Miligramas (mg)', factor: 0.000001 },
+        lb: { label: 'Libras (lb)', factor: 0.45359237 },
+        oz: { label: 'Onças (oz)', factor: 0.0283495 },
+        t: { label: 'Toneladas (t)', factor: 1000 }
+      },
+      temp: {
+        c: { label: 'Celsius (°C)' },
+        f: { label: 'Fahrenheit (°F)' },
+        k: { label: 'Kelvin (K)' }
+      },
+      speed: {
+        kmh: { label: 'km/h', factor: 1 / 3.6 },
+        ms: { label: 'm/s', factor: 1 },
+        mph: { label: 'mph', factor: 0.44704 },
+        kn: { label: 'Nós (knots)', factor: 0.514444 }
+      },
+      data: {
+        mb: { label: 'Megabytes (MB)', factor: 1 },
+        kb: { label: 'Kilobytes (KB)', factor: 1 / 1024 },
+        gb: { label: 'Gigabytes (GB)', factor: 1024 },
+        tb: { label: 'Terabytes (TB)', factor: 1048576 },
+        b: { label: 'Bytes (B)', factor: 1 / 1048576 }
+      },
+      time: {
+        min: { label: 'Minutos (min)', factor: 60 },
+        sec: { label: 'Segundos (s)', factor: 1 },
+        hr: { label: 'Horas (h)', factor: 3600 },
+        day: { label: 'Dias (d)', factor: 86400 }
+      }
+    };
+
+    let currentCat = 'length';
+    const langSelect = document.getElementById('lang-select');
+    const unitFrom = document.getElementById('unit-from');
+    const unitTo = document.getElementById('unit-to');
+    const valFrom = document.getElementById('val-from');
+    const valTo = document.getElementById('val-to');
+
+    function populateUnits(cat) {
+      currentCat = cat;
+      const group = UNITS[cat];
+      const keys = Object.keys(group);
+
+      unitFrom.innerHTML = keys.map(k => `<option value="${k}">${group[k].label}</option>`).join('');
+      unitTo.innerHTML = keys.map(k => `<option value="${k}">${group[k].label}</option>`).join('');
+      if (keys.length > 1) unitTo.selectedIndex = 1;
+      convert();
+    }
+
+    function convertTemperature(val, from, to) {
+      let celsius = val;
+      if (from === 'f') celsius = (val - 32) * (5 / 9);
+      else if (from === 'k') celsius = val - 273.15;
+
+      if (to === 'f') return celsius * (9 / 5) + 32;
+      if (to === 'k') return celsius + 273.15;
+      return celsius;
+    }
+
+    function convert() {
+      const inputVal = parseFloat(valFrom.value);
+      if (Number.isNaN(inputVal)) {
+        valTo.value = '';
+        return;
+      }
+
+      const fromKey = unitFrom.value;
+      const toKey = unitTo.value;
+      let result = 0;
+
+      if (currentCat === 'temp') {
+        result = convertTemperature(inputVal, fromKey, toKey);
+      } else {
+        const group = UNITS[currentCat];
+        const baseValue = inputVal * group[fromKey].factor;
+        result = baseValue / group[toKey].factor;
+      }
+
+      valTo.value = Number(result.toPrecision(8));
+    }
+
+    // Calculadora Segura (sem eval)
+    let calcTokens = [];
+    let currentInput = '0';
+    const calcExpr = document.getElementById('calc-expr');
+    const calcVal = document.getElementById('calc-val');
+
+    function updateCalcScreen() {
+      calcExpr.textContent = calcTokens.join(' ');
+      calcVal.textContent = currentInput;
+    }
+
+    function computeTokens(tokens) {
+      if (tokens.length === 0) return 0;
+      const list = [...tokens];
+
+      // Multiplicação e divisão primeiro
+      for (let i = 1; i < list.length; i += 2) {
+        const op = list[i];
+        if (op === '*' || op === '/') {
+          const left = parseFloat(list[i - 1]);
+          const right = parseFloat(list[i + 1]);
+          if (op === '/' && right === 0) return 'Erro';
+          const res = op === '*' ? left * right : left / right;
+          list.splice(i - 1, 3, String(res));
+          i -= 2;
+        }
+      }
+
+      let acc = parseFloat(list[0]);
+      for (let i = 1; i < list.length; i += 2) {
+        const op = list[i];
+        const right = parseFloat(list[i + 1]);
+        if (op === '+') acc += right;
+        if (op === '-') acc -= right;
+      }
+      return Number(acc.toPrecision(10));
+    }
+
+    document.getElementById('keypad').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-key]');
+      if (!btn) return;
+      const key = btn.dataset.key;
+
+      if (key === 'C') {
+        calcTokens = [];
+        currentInput = '0';
+      } else if (key === 'BACK') {
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+      } else if (key === '%') {
+        currentInput = String(parseFloat(currentInput || '0') / 100);
+      } else if (['+', '-', '*', '/'].includes(key)) {
+        calcTokens.push(currentInput, key);
+        currentInput = '0';
+      } else if (key === '=') {
+        if (calcTokens.length > 0) {
+          calcTokens.push(currentInput);
+          const ans = computeTokens(calcTokens);
+          calcExpr.textContent = `${calcTokens.join(' ')} =`;
+          calcVal.textContent = String(ans);
+          currentInput = String(ans === 'Erro' ? '0' : ans);
+          calcTokens = [];
+          return;
+        }
+      } else if (key === '.') {
+        if (!currentInput.includes('.')) currentInput += '.';
+      } else {
+        currentInput = currentInput === '0' ? key : currentInput + key;
+      }
+
+      updateCalcScreen();
+    });
+
+    function applyTranslations() {
+      const lang = I18N[langSelect.value] || I18N['pt-BR'];
+      document.documentElement.lang = langSelect.value;
+      document.title = lang.pageTitle;
+      document.getElementById('lbl-conv-title').textContent = lang.convTitle;
+      document.getElementById('lbl-calc-title').textContent = lang.calcTitle;
+      document.getElementById('cat-length').textContent = lang.catLength;
+      document.getElementById('cat-weight').textContent = lang.catWeight;
+      document.getElementById('cat-temp').textContent = lang.catTemp;
+      document.getElementById('cat-speed').textContent = lang.catSpeed;
+      document.getElementById('cat-data').textContent = lang.catData;
+      document.getElementById('cat-time').textContent = lang.catTime;
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        populateUnits(btn.dataset.cat);
+      });
+    });
+
+    document.getElementById('btn-swap').addEventListener('click', () => {
+      const tmp = unitFrom.value;
+      unitFrom.value = unitTo.value;
+      unitTo.value = tmp;
+      convert();
+    });
+
+    valFrom.addEventListener('input', convert);
+    unitFrom.addEventListener('change', convert);
+    unitTo.addEventListener('change', convert);
+    langSelect.addEventListener('change', applyTranslations);
+
+    populateUnits('length');
+    applyTranslations();
+  </script>
+</body>
+</html>
